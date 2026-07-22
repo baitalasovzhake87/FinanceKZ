@@ -1,37 +1,52 @@
 import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import LoginPage from "./pages/LoginPage";
+import MainLayout from "./layouts/MainLayout";
+import "./App.css";
+import { BrowserRouter } from "react-router-dom";
+import AppRouter from "./routes/AppRouter";
 
 function App() {
-  const [status, setStatus] = useState("Подключение к FinanceKZ...");
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function checkConnection() {
-      const { error } = await supabase.auth.getSession();
-
-      if (error) {
-        setStatus("❌ Ошибка подключения");
-      } else {
-        setStatus("✅ FinanceKZ подключен к Supabase");
-      }
+    async function loadSession() {
+      const { data } = await supabase.auth.getSession();
+      setSession(data.session);
+      setLoading(false);
     }
 
-    checkConnection();
+    loadSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "100vh",
-        fontSize: "32px",
-        fontWeight: "bold",
-      }}
-    >
-      {status}
-    </div>
-  );
+  if (loading) {
+    return <div className="app-loading">Загрузка FinanceKZ...</div>;
+  }
+
+  if (!session) {
+    return <LoginPage onLoginSuccess={() => {}} />;
+  }
+
+return (
+  <BrowserRouter>
+    <MainLayout>
+      <AppRouter />
+    </MainLayout>
+  </BrowserRouter>
+);
+
 }
 
 export default App;
