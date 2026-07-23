@@ -20,7 +20,7 @@ function MainLayout({ children }: MainLayoutProps) {
   const menu = [
     { icon: LayoutDashboard, title: "Главная", link: "/" },
     { icon: Building2, title: "Точки", link: "/points" },
-    { icon: Users, title: "Пользователи", link: "/users" },
+    { icon: Users, title: "Сотрудники", link: "/employees" },
     { icon: Wallet, title: "Счета", link: "/accounts" },
     {
       icon: Receipt,

@@ -6,6 +6,7 @@ import MainLayout from "./layouts/MainLayout";
 import "./App.css";
 import { BrowserRouter } from "react-router-dom";
 import AppRouter from "./routes/AppRouter";
+import { CompanyProvider } from "./context/CompanyContext";
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -41,9 +42,11 @@ function App() {
 
 return (
   <BrowserRouter>
-    <MainLayout>
-      <AppRouter />
-    </MainLayout>
+    <CompanyProvider>
+      <MainLayout>
+        <AppRouter />
+      </MainLayout>
+    </CompanyProvider>
   </BrowserRouter>
 );
 
